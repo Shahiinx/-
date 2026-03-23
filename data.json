@@ -1,0 +1,28 @@
+{
+  "vaults": [
+    {
+      "id": 0,
+      "name": "الرئيسية",
+      "balance": 0.0,
+      "currency": "USD",
+      "color": "#e35454"
+    },
+    {
+      "id": 1,
+      "name": "شام كاش",
+      "balance": 0.0,
+      "currency": "USD",
+      "color": "#2e3884"
+    },
+    {
+      "id": 2,
+      "name": "تون كيبر",
+      "balance": 0.0,
+      "currency": "USD",
+      "color": "#00e5ff"
+    }
+  ],
+  "transactions": [],
+  "next_vault_id": 0,
+  "next_tx_id": 0
+}

@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام المحاسبة | المتجر الرقمي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #090b10;
+    --surface: #0d1117;
+    --surface2: #161b22;
+    --surface3: #1c2230;
+    --border: rgba(255,255,255,0.07);
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --green: #22c55e;
+    --red: #ef4444;
+    --gold: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb1 { width: 400px; height: 400px; background: rgba(0,229,255,0.06); top: -100px; right: -100px; }
+  .orb2 { width: 350px; height: 350px; background: rgba(124,58,237,0.06); bottom: 100px; left: -100px; }
+
+  .wrapper { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    background: rgba(13,17,23,0.8);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 28px;
+    backdrop-filter: blur(20px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text h1 {
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .logo-text span {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .header-time {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: var(--surface2);
+  }
+
+  /* Stats row */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .stat-card:hover { transform: translateY(-2px); border-color: rgba(0,229,255,0.2); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-color, var(--accent));
+  }
+
+  .stat-card.green::before { --accent-color: var(--green); }
+  .stat-card.red::before { --accent-color: var(--red); }
+  .stat-card.gold::before { --accent-color: var(--gold); }
+  .stat-card.purple::before { --accent-color: var(--accent2); }
+
+  .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 26px; font-weight: 700; font-family: 'Space Mono', monospace; }
+  .stat-value.green { color: var(--green); }
+  .stat-value.gold { color: var(--gold); }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* Main layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+  }
+
+  /* Left panel */
+  .left-panel { display: flex; flex-direction: column; gap: 20px; }
+
+  /* Panel base */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+  }
+
+  .panel-title {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title .icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+
+  .icon.blue { background: rgba(0,229,255,0.15); }
+  .icon.purple { background: rgba(124,58,237,0.15); }
+  .icon.green { background: rgba(34,197,94,0.15); }
+
+  /* Form */
+  .form-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  .field label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .field input, .field select, .field textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    direction: rtl;
+  }
+
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.08);
+  }
+
+  .field select option { background: var(--surface2); }
+
+  .profit-preview {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .profit-preview .profit-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .profit-val.pos { color: var(--green); }
+  .profit-val.neg { color: var(--red); }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0090a8);
+    color: #000;
+    width: 100%;
+  }
+
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,229,255,0.3); }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-danger { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: var(--red); }
+  .btn-danger:hover { background: rgba(239,68,68,0.2); }
+
+  /* Vaults */
+  .vaults-list { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+  .vault-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .vault-card:hover { border-color: rgba(255,255,255,0.15); }
+
+  .vault-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .vault-info { flex: 1; min-width: 0; }
+  .vault-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vault-currency { font-size: 11px; color: var(--muted); }
+  .vault-balance { font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .vault-balance.pos { color: var(--green); }
+  .vault-balance.neg { color: var(--red); }
+
+  .vault-actions { display: flex; gap: 4px; }
+
+  /* Add vault mini form */
+  .add-vault-form {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .vault-form-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+
+  /* Transactions table */
+  .tx-panel { flex: 1; }
+
+  .tx-filters {
+    padding: 12px 20px;
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    direction: rtl;
+  }
+
+  .search-box:focus { border-color: var(--accent); }
+
+  .tx-table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    padding: 12px 16px;
+    text-align: right;
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    background: var(--surface2);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  tbody tr:last-child { border-bottom: none; }
+
+  tbody td {
+    padding: 13px 16px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .product-name {
+    font-weight: 500;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mono { font-family: 'Space Mono', monospace; font-size: 12px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .badge.profit { background: rgba(34,197,94,0.12); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+  .badge.loss { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+
+  .vault-chip {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    background: rgba(0,229,255,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(0,229,255,0.15);
+  }
+
+  .date-cell {
+    color: var(--muted);
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 14px; }
+
+  /* Adjust vault modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 360px;
+    transform: translateY(10px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal h3 { font-size: 16px; margin-bottom: 16px; }
+
+  /* Pagination */
+  .tx-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface2);
+  }
+
+  .page-btns { display: flex; gap: 6px; }
+  .page-btn {
+    width: 28px; height: 28px;
+    border: 1px solid var(--border);
+    background: transparent;
+    border-radius: 6px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .page-btn:hover, .page-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.06); }
+  .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 200;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    min-width: 240px;
+    justify-content: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: rgba(34,197,94,0.4); color: var(--green); }
+  .toast.error { border-color: rgba(239,68,68,0.4); color: var(--red); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 600px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .wrapper { padding: 12px; }
+    header { padding: 14px 16px; }
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .stat-card, .panel { animation: fadeIn 0.4s ease both; }
+  .stat-card:nth-child(1) { animation-delay: 0.05s; }
+  .stat-card:nth-child(2) { animation-delay: 0.1s; }
+  .stat-card:nth-child(3) { animation-delay: 0.15s; }
+  .stat-card:nth-child(4) { animation-delay: 0.2s; }
+
+  .pulse {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 0 rgba(34,197,94,0.4);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
+    70% { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
+    100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+  }
+
+  .new-row {
+    animation: rowHighlight 1s ease;
+  }
+
+  @keyframes rowHighlight {
+    from { background: rgba(0,229,255,0.08); }
+    to { background: transparent; }
+  }
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">💎</div>
+      <div class="logo-text">
+        <h1>المتجر الرقمي</h1>
+        <span>نظام المحاسبة v2.0</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="pulse"></span>
+      <div class="header-time" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">إجمالي العمليات</div>
+      <div class="stat-value" id="stat-count">0</div>
+      <div class="stat-sub">عملية بيع وشراء</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">إجمالي الربح</div>
+      <div class="stat-value green" id="stat-profit">$0.00</div>
+      <div class="stat-sub" id="stat-margin">هامش: 0%</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">إجمالي الإيرادات</div>
+      <div class="stat-value gold" id="stat-revenue">$0.00</div>
+      <div class="stat-sub">مجموع المبيعات</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">إجمالي التكاليف</div>
+      <div class="stat-value" id="stat-cost">$0.00</div>
+      <div class="stat-sub">مجموع المشتريات</div>
+    </div>
+  </div>
+
+  <!-- Main grid -->
+  <div class="main-grid">
+
+    <!-- Left panel -->
+    <div class="left-panel">
+
+      <!-- Add Transaction -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="icon blue">➕</div>
+            إضافة عملية جديدة
+          </div>
+        </div>
+        <div class="form-body">
+          <div class="field">
+            <label>اسم المنتج / الخدمة</label>
+            <input type="text" id="f-product" placeholder="مثال: حساب Spotify، كود Steam...">
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>سعر الشراء ($)</label>
+              <input type="number" id="f-buy" placeholder="0.00" min="0" step="0.01" oninput="updatePreview()">
+            </div>
+              <br>
+            <div class="field">
+              <label>سعر البيع ($)</label>
+              <input type="number" id="f-sell" placeholder="0.00" min="0" step="0.01" oninput="updatePreview()">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>خزينة الشراء (خصم منها)</label>
+              <select id="f-vault-buy">
+                <option value="">-- اختر خزينة --</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>خزينة البيع (إيداع فيها)</label>
+              <select id="f-vault-sell">
+                <option value="">-- اختر خزينة --</option>
+              </select>
+            </div>
+          </div>
+          <div class="profit-preview">
+            <span>الربح المتوقع</span>
+            <span class="profit-val pos" id="profit-preview">$0.00 (0%)</span>
+          </div>
+          <div class="field">
+            <label>ملاحظات (اختياري)</label>
+            <input type="text" id="f-notes" placeholder="أي تفاصيل إضافية...">
+          </div>
+          <button class="btn btn-primary" onclick="addTransaction()">
+            ✦ تسجيل العملية
+          </button>
+        </div>
+      </div>
+
+      <!-- Vaults -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="icon green">🏦</div>
+            الخزائن
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="toggleAddVault()">+ إضافة</button>
+        </div>
+        <div class="vaults-list" id="vaults-list">
+          <!-- Dynamic -->
+        </div>
+        <div class="add-vault-form" id="add-vault-form" style="display:none;">
+          <div class="field">
+            <label>اسم الخزينة</label>
+            <input type="text" id="nv-name" placeholder="مثال: PayPal، Binance...">
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>الرصيد الابتدائي</label>
+              <input type="number" id="nv-balance" placeholder="0.00" min="0" step="0.01">
+            </div>
+            <div class="field">
+              <label>اللون</label>
+              <input type="color" id="nv-color" value="#00e5ff" style="height:41px;padding:4px;">
+            </div>
+          </div>
+          <div class="vault-form-row">
+            <button class="btn btn-primary" onclick="addVault()">حفظ الخزينة</button>
+            <button class="btn btn-ghost btn-sm" onclick="toggleAddVault()">إلغاء</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Transactions Panel -->
+    <div class="panel tx-panel" style="display:flex;flex-direction:column;">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="icon purple">📋</div>
+          سجل العمليات
+        </div>
+        <span id="tx-count-badge" style="font-size:12px;color:var(--muted);">0 عملية</span>
+      </div>
+      <div class="tx-filters">
+        <input type="text" class="search-box" id="search" placeholder="🔍  ابحث عن منتج..." oninput="renderTable()">
+        <select style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:inherit;font-size:13px;outline:none;" id="filter-vault" onchange="renderTable()">
+          <option value="">كل الخزائن</option>
+        </select>
+        <select style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:inherit;font-size:13px;outline:none;" id="filter-profit" onchange="renderTable()">
+          <option value="">كل النتائج</option>
+          <option value="profit">أرباح فقط</option>
+          <option value="loss">خسارة فقط</option>
+        </select>
+      </div>
+      <div class="tx-table-wrap" style="flex:1;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>المنتج</th>
+              <th>سعر الشراء</th>
+              <th>سعر البيع</th>
+              <th>الربح</th>
+              <th>خزينة الشراء</th>
+              <th>خزينة البيع</th>
+              <th>التاريخ</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="tx-tbody"></tbody>
+        </table>
+        <div class="empty-state" id="empty-state" style="display:none;">
+          <div class="empty-icon">📭</div>
+          <p>لا توجد عمليات بعد</p>
+          <p style="font-size:12px;margin-top:4px;">أضف أول عملية من اليسار</p>
+        </div>
+      </div>
+      <div class="tx-footer">
+        <span id="page-info">الصفحة 1 من 1</span>
+        <div class="page-btns">
+          <button class="page-btn" id="btn-prev" onclick="changePage(-1)">›</button>
+          <div id="page-numbers"></div>
+          <button class="page-btn" id="btn-next" onclick="changePage(1)">‹</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Adjust Modal -->
+<div class="modal-overlay" id="adjust-modal">
+  <div class="modal">
+    <h3>تعديل رصيد الخزينة</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;" id="adjust-vault-name">—</p>
+    <div class="field" style="margin-bottom:16px;">
+      <label>المبلغ (سالب للخصم، موجب للإضافة)</label>
+      <input type="number" id="adjust-amount" placeholder="مثال: 100 أو -50" step="0.01">
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="confirmAdjust()" style="flex:1;">تأكيد</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeAdjust()" style="flex:1;">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+let allData = { vaults: [], transactions: [], stats: {} };
+let currentPage = 1;
+const PAGE_SIZE = 12;
+let adjustVaultId = null;
+
+// Clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('en-GB', { hour12: false }) + ' | ' +
+    now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' });
+}
+setInterval(updateClock, 1000); updateClock();
+
+// Fetch data
+async function loadData() {
+  const res = await fetch('/api/data');
+  allData = await res.json();
+  renderStats();
+  renderVaults();
+  renderTable();
+  populateVaultSelects();
+}
+
+function fmt(n) { return '$' + parseFloat(n).toFixed(2); }
+
+function renderStats() {
+  const s = allData.stats;
+  document.getElementById('stat-count').textContent = s.total_transactions;
+  document.getElementById('stat-profit').textContent = fmt(s.total_profit);
+  document.getElementById('stat-revenue').textContent = fmt(s.total_revenue);
+  document.getElementById('stat-cost').textContent = fmt(s.total_cost);
+  document.getElementById('stat-margin').textContent = `هامش: ${parseFloat(s.profit_margin).toFixed(1)}%`;
+  document.getElementById('stat-profit').className = 'stat-value ' + (s.total_profit >= 0 ? 'green' : 'red');
+}
+
+function renderVaults() {
+  const list = document.getElementById('vaults-list');
+  list.innerHTML = '';
+  if (allData.vaults.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">لا توجد خزائن</div>';
+    return;
+  }
+  allData.vaults.forEach(v => {
+    const card = document.createElement('div');
+    card.className = 'vault-card';
+    card.innerHTML = `
+      <div class="vault-dot" style="background:${v.color};color:${v.color};"></div>
+      <div class="vault-info">
+        <div class="vault-name">${v.name}</div>
+        <div class="vault-currency">${v.currency}</div>
+      </div>
+      <div class="vault-balance ${v.balance >= 0 ? 'pos' : 'neg'}">${fmt(v.balance)}</div>
+      <div class="vault-actions">
+        <button class="btn btn-ghost btn-sm" title="تعديل الرصيد" onclick="openAdjust(${v.id}, '${v.name}')">✎</button>
+        <button class="btn btn-danger btn-sm" title="حذف" onclick="deleteVault(${v.id})">✕</button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function populateVaultSelects() {
+  const selects = ['f-vault-buy', 'f-vault-sell', 'filter-vault'];
+  selects.forEach(id => {
+    const sel = document.getElementById(id);
+    const prevVal = sel.value;
+    sel.innerHTML = id === 'filter-vault'
+      ? '<option value="">كل الخزائن</option>'
+      : '<option value="">-- اختر خزينة --</option>';
+    allData.vaults.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.id;
+      opt.textContent = `${v.name} (${fmt(v.balance)})`;
+      sel.appendChild(opt);
+    });
+    sel.value = prevVal;
+  });
+}
+
+function getFilteredTx() {
+  let txs = [...allData.transactions];
+  const search = document.getElementById('search').value.toLowerCase();
+  const vaultFilter = document.getElementById('filter-vault').value;
+  const profitFilter = document.getElementById('filter-profit').value;
+  if (search) txs = txs.filter(t => t.product_name.toLowerCase().includes(search));
+  if (vaultFilter) txs = txs.filter(t => t.vault_buy_id == vaultFilter || t.vault_sell_id == vaultFilter);
+  if (profitFilter === 'profit') txs = txs.filter(t => t.profit > 0);
+  if (profitFilter === 'loss') txs = txs.filter(t => t.profit < 0);
+  return txs;
+}
+
+function renderTable() {
+  const txs = getFilteredTx();
+  const totalPages = Math.max(1, Math.ceil(txs.length / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+
+  document.getElementById('tx-count-badge').textContent = txs.length + ' عملية';
+  document.getElementById('page-info').textContent = `الصفحة ${currentPage} من ${totalPages}`;
+
+  const paginated = txs.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const tbody = document.getElementById('tx-tbody');
+  tbody.innerHTML = '';
+
+  document.getElementById('empty-state').style.display = txs.length === 0 ? 'block' : 'none';
+
+  paginated.forEach(t => {
+    const vaultBuy = allData.vaults.find(v => v.id === t.vault_buy_id);
+    const vaultSell = allData.vaults.find(v => v.id === t.vault_sell_id);
+    const date = new Date(t.date);
+    const dateStr = date.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' });
+    const timeStr = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const isProfit = t.profit >= 0;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="mono" style="color:var(--muted);">#${t.id}</td>
+      <td>
+        <div class="product-name" title="${t.product_name}">${t.product_name}</div>
+        ${t.notes ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${t.notes}</div>` : ''}
+      </td>
+      <td class="mono">${fmt(t.buy_price)}</td>
+      <td class="mono">${fmt(t.sell_price)}</td>
+      <td>
+        <span class="badge ${isProfit ? 'profit' : 'loss'}">
+          ${isProfit ? '▲' : '▼'} ${fmt(Math.abs(t.profit))} (${Math.abs(t.profit_pct).toFixed(1)}%)
+        </span>
+      </td>
+      <td>${vaultBuy ? `<span class="vault-chip" style="background:${vaultBuy.color}22;color:${vaultBuy.color};border-color:${vaultBuy.color}44;">${vaultBuy.name}</span>` : '—'}</td>
+      <td>${vaultSell ? `<span class="vault-chip" style="background:${vaultSell.color}22;color:${vaultSell.color};border-color:${vaultSell.color}44;">${vaultSell.name}</span>` : '—'}</td>
+      <td>
+        <div class="date-cell">${dateStr}</div>
+        <div style="font-size:10px;color:var(--muted);">${timeStr}</div>
+      </td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteTransaction(${t.id})">حذف</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Pagination
+  const pn = document.getElementById('page-numbers');
+  pn.innerHTML = '';
+  for (let i = 1; i <= totalPages; i++) {
+    if (totalPages <= 7 || Math.abs(i - currentPage) <= 2 || i === 1 || i === totalPages) {
+      const btn = document.createElement('button');
+      btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+      btn.textContent = i;
+      btn.onclick = () => { currentPage = i; renderTable(); };
+      pn.appendChild(btn);
+    }
+  }
+  document.getElementById('btn-prev').disabled = currentPage <= 1;
+  document.getElementById('btn-next').disabled = currentPage >= totalPages;
+}
+
+function changePage(d) {
+  const txs = getFilteredTx();
+  const totalPages = Math.max(1, Math.ceil(txs.length / PAGE_SIZE));
+  currentPage = Math.max(1, Math.min(totalPages, currentPage + d));
+  renderTable();
+}
+
+function updatePreview() {
+  const buy = parseFloat(document.getElementById('f-buy').value) || 0;
+  const sell = parseFloat(document.getElementById('f-sell').value) || 0;
+  const profit = sell - buy;
+  const pct = buy > 0 ? (profit / buy * 100) : 0;
+  const el = document.getElementById('profit-preview');
+  el.textContent = `${fmt(profit)} (${pct.toFixed(1)}%)`;
+  el.className = 'profit-val ' + (profit >= 0 ? 'pos' : 'neg');
+}
+
+async function addTransaction() {
+  const body = {
+    product_name: document.getElementById('f-product').value,
+    buy_price: document.getElementById('f-buy').value,
+    sell_price: document.getElementById('f-sell').value,
+    vault_buy_id: document.getElementById('f-vault-buy').value,
+    vault_sell_id: document.getElementById('f-vault-sell').value,
+    notes: document.getElementById('f-notes').value
+  };
+
+  if (!body.product_name || !body.buy_price || !body.sell_price) {
+    toast('يرجى ملء حقول المنتج والأسعار', 'error'); return;
+  }
+  if (!body.vault_buy_id || !body.vault_sell_id) {
+    toast('يرجى اختيار خزينتي الشراء والبيع', 'error'); return;
+  }
+
+  const res = await fetch('/api/transaction', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (data.success) {
+    toast(`✓ تم تسجيل "${body.product_name}" بربح ${fmt(data.transaction.profit)}`, 'success');
+    ['f-product','f-buy','f-sell','f-notes'].forEach(id => document.getElementById(id).value = '');
+    updatePreview();
+    loadData();
+  } else {
+    toast(data.error || 'خطأ في الإضافة', 'error');
+  }
+}
+
+async function deleteTransaction(id) {
+  if (!confirm('هل تريد حذف هذه العملية؟ سيتم عكس تأثيرها على الخزائن.')) return;
+  await fetch(`/api/transaction/${id}`, { method: 'DELETE' });
+  toast('تم حذف العملية', 'success');
+  loadData();
+}
+
+function toggleAddVault() {
+  const f = document.getElementById('add-vault-form');
+  f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+  f.style.flexDirection = 'column';
+}
+
+async function addVault() {
+  const name = document.getElementById('nv-name').value.trim();
+  if (!name) { toast('اسم الخزينة مطلوب', 'error'); return; }
+  const res = await fetch('/api/vault', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      name, color: document.getElementById('nv-color').value,
+      initial_balance: document.getElementById('nv-balance').value || 0
+    })
+  });
+  const data = await res.json();
+  if (data.success) {
+    toast(`✓ تم إضافة خزينة "${name}"`, 'success');
+    document.getElementById('nv-name').value = '';
+    document.getElementById('nv-balance').value = '';
+    toggleAddVault();
+    loadData();
+  }
+}
+
+async function deleteVault(id) {
+  if (!confirm('حذف هذه الخزينة؟')) return;
+  await fetch(`/api/vault/${id}`, { method: 'DELETE' });
+  toast('تم حذف الخزينة', 'success');
+  loadData();
+}
+
+function openAdjust(id, name) {
+  adjustVaultId = id;
+  document.getElementById('adjust-vault-name').textContent = name;
+  document.getElementById('adjust-amount').value = '';
+  document.getElementById('adjust-modal').classList.add('open');
+}
+
+function closeAdjust() {
+  document.getElementById('adjust-modal').classList.remove('open');
+}
+
+async function confirmAdjust() {
+  const amount = parseFloat(document.getElementById('adjust-amount').value);
+  if (isNaN(amount)) { toast('أدخل مبلغاً صحيحاً', 'error'); return; }
+  await fetch(`/api/vault/${adjustVaultId}/adjust`, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ amount })
+  });
+  toast(`تم تعديل الرصيد بمقدار ${fmt(amount)}`, 'success');
+  closeAdjust();
+  loadData();
+}
+
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast show ${type}`;
+  setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+// Click outside modal to close
+document.getElementById('adjust-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeAdjust();
+});
+
+loadData();
+</script>
+</body>
+</html>
